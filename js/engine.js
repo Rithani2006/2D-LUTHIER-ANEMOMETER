@@ -1,6 +1,7 @@
 import { GAME_CONFIG, GAME_STATES } from "./config.js";
 import { getLevel } from "./levels/index.js";
 import { Player } from "./player.js";
+import { InputManager } from "./input.js";
 import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
@@ -14,33 +15,15 @@ export class GameEngine {
     this.state = GAME_STATES.MENU;
     this.currentLevelIndex = 0;
     this.currentLevel = getLevel(0);
+
+    this.input = new InputManager(canvas, this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.currentLevel.spawn);
+    this.pulses = [];
     this.lastTime = 0;
     this.rafId = null;
 
-    this.keys = new Set();
     this.handleResize();
-    this.bindEvents();
-  }
-
-  bindEvents() {
     window.addEventListener("resize", () => this.handleResize());
-
-    window.addEventListener("keydown", (event) => {
-      if (event.code === "Escape" || event.code === "KeyP") {
-        if (this.state === GAME_STATES.PLAYING) {
-          this.pause();
-        } else if (this.state === GAME_STATES.PAUSED) {
-          this.resume();
-        }
-        return;
-      }
-      this.keys.add(event.code);
-    });
-
-    window.addEventListener("keyup", (event) => {
-      this.keys.delete(event.code);
-    });
   }
 
   handleResize() {
@@ -90,13 +73,14 @@ export class GameEngine {
   }
 
   returnToMenu() {
-    this.keys.clear();
+    this.input.clear();
+    this.pulses = [];
     this.state = GAME_STATES.MENU;
     this.ui.showMenu();
   }
 
   triggerGameOver(reason) {
-    this.keys.clear();
+    this.input.clear();
     this.state = GAME_STATES.GAME_OVER;
     this.ui.showGameOver(reason);
   }
@@ -105,6 +89,7 @@ export class GameEngine {
     this.currentLevelIndex = index;
     this.currentLevel = getLevel(index);
     this.player.reset(this.currentLevel.spawn);
+    this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
 
@@ -113,24 +98,45 @@ export class GameEngine {
     this.lastTime = timestamp;
 
     this.update(dt);
-    this.render();
+    this.draw();
+    this.input.endFrame();
 
     this.rafId = requestAnimationFrame((time) => this.loop(time));
   }
 
   update(dt) {
+    if (this.input.wasPressed("Escape") || this.input.wasPressed("KeyP")) {
+      this.togglePause();
+    }
+
     if (this.state !== GAME_STATES.PLAYING) return;
 
-    this.player.update(dt, this.keys, this.currentLevel.windVector);
+    this.player.update(dt, this.input, this.currentLevel.windVector);
     resolvePlatformCollisions(
       this.player,
       this.currentLevel.platforms,
       this.logicalWidth,
       this.logicalHeight - 64
     );
+
+    // Mouse click spawns a visual anemometer pulse at cursor position
+    if (this.input.mouse.clicked) {
+      this.pulses.push({
+        x: this.input.mouse.x,
+        y: this.input.mouse.y,
+        radius: 6,
+        alpha: 0.9,
+      });
+    }
+
+    this.pulses.forEach((pulse) => {
+      pulse.radius += 120 * dt;
+      pulse.alpha -= 1.6 * dt;
+    });
+    this.pulses = this.pulses.filter((pulse) => pulse.alpha > 0);
   }
 
-  render() {
+  draw() {
     const { ctx, logicalWidth: width, logicalHeight: height } = this;
     const level = this.currentLevel;
 
@@ -144,6 +150,15 @@ export class GameEngine {
     ctx.fillStyle = "rgba(15, 20, 26, 0.65)";
     ctx.fillRect(0, height - 64, width, 64);
 
+    // Mouse wind-pulse rings
+    for (const pulse of this.pulses) {
+      ctx.beginPath();
+      ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(110, 198, 202, ${Math.max(pulse.alpha, 0)})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     // Level label watermark
     ctx.fillStyle = "rgba(244, 239, 230, 0.25)";
     ctx.font = '600 18px "Segoe UI", system-ui, sans-serif';
@@ -154,6 +169,6 @@ export class GameEngine {
       32
     );
 
-    this.player.render(ctx);
+    this.player.draw(ctx);
   }
 }

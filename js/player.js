@@ -18,17 +18,17 @@ export class Player {
     this.onGround = false;
   }
 
-  update(dt, keys, windVector = { x: 0, y: 0 }) {
-    const moveDir =
-      (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0) -
-      (keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0);
+  update(dt, input, windVector = { x: 0, y: 0 }) {
+    const moveRight = input.isDown("ArrowRight") || input.isDown("KeyD") ? 1 : 0;
+    const moveLeft = input.isDown("ArrowLeft") || input.isDown("KeyA") ? 1 : 0;
+    const moveDir = moveRight - moveLeft;
 
     this.vx = moveDir * this.speed + windVector.x * 40;
 
-    if (
-      (keys.has("ArrowUp") || keys.has("KeyW") || keys.has("Space")) &&
-      this.onGround
-    ) {
+    const jumpPressed =
+      input.isDown("ArrowUp") || input.isDown("KeyW") || input.isDown("Space");
+
+    if (jumpPressed && this.onGround) {
       this.vy = this.jumpForce;
       this.onGround = false;
     }
@@ -51,11 +51,11 @@ export class Player {
     };
   }
 
-  render(ctx) {
+  draw(ctx) {
     ctx.fillStyle = "#e09f5a";
     ctx.fillRect(this.x, this.y, this.width, this.height);
 
-    // Simple brass scarf/trim accent
+    // Brass scarf/trim accent
     ctx.fillStyle = "#6ec6ca";
     ctx.fillRect(this.x + 4, this.y + 10, this.width - 8, 6);
   }
