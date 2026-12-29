@@ -4,6 +4,7 @@ import { Player } from "./player.js";
 import { InputManager } from "./input.js";
 import { WorkshopEnvironment } from "./environment.js";
 import { AnemometerMachine } from "./anemometer.js";
+import { StringTensionObstacle } from "./obstacles.js";
 import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
@@ -23,6 +24,8 @@ export class GameEngine {
     this.player = new Player(this.currentLevel.spawn);
     this.pulses = [];
     this.anemometers = [];
+    this.obstacles = [];
+    this.nearbyObstacle = null;
     this.nearbyMachine = null;
     this.tuningMachine = null;
     this.levelEqualized = false;
@@ -113,6 +116,10 @@ export class GameEngine {
     this.anemometers = (this.currentLevel.anemometers || []).map(
       (cfg) => new AnemometerMachine(cfg)
     );
+    this.obstacles = (this.currentLevel.hazards || []).map(
+      (cfg) => new StringTensionObstacle(cfg)
+    );
+    this.nearbyObstacle = null;
     this.tuningMachine = null;
     this.levelEqualized = false;
     this.equalizedCount = 0;
@@ -177,9 +184,24 @@ export class GameEngine {
     }
 
     this.player.update(dt, this.input, this.currentLevel.windVector);
+    // Update dissonant string tension obstacles
+    this.nearbyObstacle = null;
+    for (const obs of this.obstacles) {
+      obs.update(dt);
+      if (obs.failed) {
+        this.triggerGameOver("A dissonant string snapped! Tune barriers before tension runs out.");
+        return;
+      }
+      if (!obs.resolved && obs.isPlayerNear(this.player)) {
+        this.nearbyObstacle = obs;
+      }
+    }
+
+    const activeObstacles = this.obstacles.filter((o) => !o.resolved);
     const solidObstacles = [
       ...(this.currentLevel.benches || []),
       ...(this.currentLevel.towers || []),
+      ...activeObstacles,
     ];
 
     resolvePlatformCollisions(
@@ -189,6 +211,19 @@ export class GameEngine {
       this.logicalHeight - 64,
       solidObstacles
     );
+
+    // Overcome nearby string barrier with E
+    if (this.input.wasPressed("KeyE") && this.nearbyObstacle) {
+      this.nearbyObstacle.resolve();
+      this.pulses.push({
+        x: this.nearbyObstacle.x + this.nearbyObstacle.width / 2,
+        y: this.nearbyObstacle.y + this.nearbyObstacle.height / 2,
+        radius: 10,
+        alpha: 1,
+      });
+      this.nearbyObstacle = null;
+      return;
+    }
 
     this.nearbyMachine = this.findNearbyMachine();
     if (this.input.wasPressed("KeyE") && this.nearbyMachine) {
@@ -233,6 +268,11 @@ export class GameEngine {
         machine === this.tuningMachine,
         targetSpeed
       );
+    }
+
+    // Dissonant string tension obstacles
+    for (const obs of this.obstacles) {
+      obs.draw(ctx, obs === this.nearbyObstacle);
     }
 
     // Mouse wind-pulse rings

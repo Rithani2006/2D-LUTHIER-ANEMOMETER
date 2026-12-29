@@ -33,7 +33,9 @@ export const level1 = {
     { id: 1, x: 263, y: 170, level: 0, radius: 24, rotorAngle: 150, optimalAngle: 20 },
     { id: 2, x: 696, y: 140, level: 1, radius: 28, rotorAngle: 195, optimalAngle: 35 },
   ],
-  hazards: [],
+  hazards: [
+    { id: 1, x: 358, y: 336, width: 14, height: 140, duration: 35 },
+  ],
   collectibles: [],
   goal: null,
 };
