@@ -27,14 +27,58 @@
     <div class="canvas-frame">
       <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <!-- Menu Overlay -->
-      <div id="overlay-menu" class="overlay">
-        <div class="overlay-card">
-          <p class="eyebrow">2D Adventure</p>
+      <!-- Main Menu Overlay -->
+      <div id="overlay-menu" class="overlay workshop-bg">
+        <div class="overlay-card menu-card">
+          <div class="emblem" aria-hidden="true">◎</div>
+          <p class="eyebrow">Acoustic Wind Adventure</p>
           <h1>Luthier Anemometer</h1>
-          <p class="subtitle">Tune the winds across four handcrafted realms.</p>
-          <div class="level-preview" id="level-preview"></div>
-          <button id="start-btn" class="primary-btn" type="button">Begin Journey</button>
+          <p class="subtitle">Master shifting currents across four handcrafted sound realms.</p>
+          <nav class="menu-actions" aria-label="Main menu">
+            <button id="start-btn" class="primary-btn" type="button">Start</button>
+            <button id="level-select-btn" class="secondary-btn" type="button">Level Selection</button>
+            <button id="instructions-btn" class="secondary-btn" type="button">Instructions</button>
+            <button id="exit-btn" class="ghost-btn" type="button">Exit</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Level Selection Overlay -->
+      <div id="overlay-levels" class="overlay workshop-bg hidden">
+        <div class="overlay-card wide-card">
+          <p class="eyebrow">Choose a Realm</p>
+          <h2>Level Selection</h2>
+          <p class="subtitle">Select any of the four playable workshops to begin.</p>
+          <div id="level-grid" class="level-grid"></div>
+          <button id="levels-back-btn" class="secondary-btn" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Instructions Overlay -->
+      <div id="overlay-instructions" class="overlay workshop-bg hidden">
+        <div class="overlay-card wide-card">
+          <p class="eyebrow">Field Guide</p>
+          <h2>Instructions</h2>
+          <ul class="instructions-list">
+            <li><span>Move</span><kbd>A / D</kbd> or <kbd>← / →</kbd></li>
+            <li><span>Jump</span><kbd>W</kbd>, <kbd>↑</kbd>, or <kbd>Space</kbd></li>
+            <li><span>Wind Pulse</span><kbd>Left Click</kbd> on canvas</li>
+            <li><span>Pause / Resume</span><kbd>Esc</kbd> or <kbd>P</kbd></li>
+          </ul>
+          <p class="subtitle small-gap">
+            Read each realm's wind current with your anemometer and reach the resonant exit.
+          </p>
+          <button id="instructions-back-btn" class="secondary-btn" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Exit Overlay -->
+      <div id="overlay-exit" class="overlay workshop-bg hidden">
+        <div class="overlay-card">
+          <p class="eyebrow">Workshop Closed</p>
+          <h2>Farewell, Luthier</h2>
+          <p class="subtitle">Thank you for playing Luthier Anemometer. You may safely close this tab.</p>
+          <button id="exit-back-btn" class="primary-btn" type="button">Return to Menu</button>
         </div>
       </div>
 

@@ -4,6 +4,9 @@ export class UIManager {
   constructor() {
     this.hud = document.getElementById("hud");
     this.menuOverlay = document.getElementById("overlay-menu");
+    this.levelsOverlay = document.getElementById("overlay-levels");
+    this.instructionsOverlay = document.getElementById("overlay-instructions");
+    this.exitOverlay = document.getElementById("overlay-exit");
     this.pauseOverlay = document.getElementById("overlay-pause");
     this.gameOverOverlay = document.getElementById("overlay-gameover");
     this.gameOverReason = document.getElementById("gameover-reason");
@@ -11,9 +14,16 @@ export class UIManager {
     this.levelText = document.getElementById("hud-level");
     this.zoneText = document.getElementById("hud-zone");
     this.windText = document.getElementById("hud-wind");
-    this.levelPreview = document.getElementById("level-preview");
+    this.levelGrid = document.getElementById("level-grid");
 
     this.startBtn = document.getElementById("start-btn");
+    this.levelSelectBtn = document.getElementById("level-select-btn");
+    this.instructionsBtn = document.getElementById("instructions-btn");
+    this.exitBtn = document.getElementById("exit-btn");
+    this.levelsBackBtn = document.getElementById("levels-back-btn");
+    this.instructionsBackBtn = document.getElementById("instructions-back-btn");
+    this.exitBackBtn = document.getElementById("exit-back-btn");
+
     this.pauseBtn = document.getElementById("pause-btn");
     this.resumeBtn = document.getElementById("resume-btn");
     this.pauseRestartBtn = document.getElementById("pause-restart-btn");
@@ -22,13 +32,19 @@ export class UIManager {
     this.gameOverMenuBtn = document.getElementById("gameover-menu-btn");
   }
 
-  renderLevelPreview(levels) {
-    this.levelPreview.innerHTML = "";
-    levels.forEach((level) => {
-      const pill = document.createElement("div");
-      pill.className = "level-pill";
-      pill.textContent = `${level.id}. ${level.name}`;
-      this.levelPreview.appendChild(pill);
+  renderLevelSelection(levels, onSelectLevel) {
+    this.levelGrid.innerHTML = "";
+    levels.forEach((level, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "level-card";
+      card.innerHTML = `
+        <span class="level-card-num">Level ${level.id}</span>
+        <span class="level-card-name">${level.name}</span>
+        <span class="level-card-wind">${level.windLabel}</span>
+      `;
+      card.addEventListener("click", () => onSelectLevel(index));
+      this.levelGrid.appendChild(card);
     });
   }
 
@@ -40,6 +56,9 @@ export class UIManager {
 
   hideAllOverlays() {
     this.menuOverlay.classList.add("hidden");
+    this.levelsOverlay.classList.add("hidden");
+    this.instructionsOverlay.classList.add("hidden");
+    this.exitOverlay.classList.add("hidden");
     this.pauseOverlay.classList.add("hidden");
     this.gameOverOverlay.classList.add("hidden");
   }
@@ -47,6 +66,24 @@ export class UIManager {
   showMenu() {
     this.hideAllOverlays();
     this.menuOverlay.classList.remove("hidden");
+    this.hud.classList.add("hidden");
+  }
+
+  showLevelSelect() {
+    this.hideAllOverlays();
+    this.levelsOverlay.classList.remove("hidden");
+    this.hud.classList.add("hidden");
+  }
+
+  showInstructions() {
+    this.hideAllOverlays();
+    this.instructionsOverlay.classList.remove("hidden");
+    this.hud.classList.add("hidden");
+  }
+
+  showExit() {
+    this.hideAllOverlays();
+    this.exitOverlay.classList.remove("hidden");
     this.hud.classList.add("hidden");
   }
 
@@ -68,8 +105,25 @@ export class UIManager {
     this.hud.classList.remove("hidden");
   }
 
-  bindActions({ onStart, onPauseToggle, onResume, onRestart, onMenu }) {
+  bindActions({
+    onStart,
+    onLevelSelect,
+    onInstructions,
+    onExit,
+    onBackToMenu,
+    onPauseToggle,
+    onResume,
+    onRestart,
+    onMenu,
+  }) {
     this.startBtn.addEventListener("click", onStart);
+    this.levelSelectBtn.addEventListener("click", onLevelSelect);
+    this.instructionsBtn.addEventListener("click", onInstructions);
+    this.exitBtn.addEventListener("click", onExit);
+    this.levelsBackBtn.addEventListener("click", onBackToMenu);
+    this.instructionsBackBtn.addEventListener("click", onBackToMenu);
+    this.exitBackBtn.addEventListener("click", onBackToMenu);
+
     this.pauseBtn.addEventListener("click", onPauseToggle);
     this.resumeBtn.addEventListener("click", onResume);
     this.pauseRestartBtn.addEventListener("click", onRestart);

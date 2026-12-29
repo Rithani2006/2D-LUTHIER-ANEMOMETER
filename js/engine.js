@@ -39,8 +39,8 @@ export class GameEngine {
     this.loop(this.lastTime);
   }
 
-  start() {
-    this.loadLevel(0);
+  start(levelIndex = 0) {
+    this.loadLevel(levelIndex);
     this.state = GAME_STATES.PLAYING;
     this.ui.showGameplay();
     this.startLoop();
