@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luthier Anemometer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="hud" class="hud hidden" aria-label="Game status">
+      <div class="hud-group">
+        <span class="hud-label">Level</span>
+        <span id="hud-level" class="hud-value">1 / 4</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">Zone</span>
+        <span id="hud-zone" class="hud-value">Workshop Courtyard</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">Wind</span>
+        <span id="hud-wind" class="hud-value">Calm</span>
+      </div>
+    </header>
+
+    <div class="canvas-frame">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">2D Adventure</p>
+          <h1>Luthier Anemometer</h1>
+          <p class="subtitle">Tune the winds across four handcrafted realms.</p>
+          <div class="level-preview" id="level-preview"></div>
+          <button id="start-btn" class="primary-btn" type="button">Begin Journey</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
