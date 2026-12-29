@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onInstructions: () => ui.showInstructions(),
     onExit: () => ui.showExit(),
     onBackToMenu: () => ui.showMenu(),
+    onMuteToggle: () => game.toggleMute(),
     onPauseToggle: () => game.togglePause(),
     onResume: () => game.resume(),
     onRestart: () => game.restart(),

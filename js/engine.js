@@ -147,6 +147,12 @@ export class GameEngine {
     this.ui.showGameplay();
   }
 
+  toggleMute() {
+    this.sfx.muted = !this.sfx.muted;
+    this.ui.setMuted(this.sfx.muted);
+    return this.sfx.muted;
+  }
+
   togglePause() {
     if (this.state === GAME_STATES.PLAYING) {
       this.pause();

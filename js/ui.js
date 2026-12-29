@@ -31,6 +31,7 @@ export class UIManager {
     this.instructionsBackBtn = document.getElementById("instructions-back-btn");
     this.exitBackBtn = document.getElementById("exit-back-btn");
 
+    this.muteBtn = document.getElementById("mute-btn");
     this.pauseBtn = document.getElementById("pause-btn");
     this.resumeBtn = document.getElementById("resume-btn");
     this.pauseRestartBtn = document.getElementById("pause-restart-btn");
@@ -154,12 +155,17 @@ export class UIManager {
     this.hud.classList.remove("hidden");
   }
 
+  setMuted(muted) {
+    this.muteBtn.textContent = muted ? "Sound: Off" : "Sound: On";
+  }
+
   bindActions({
     onStart,
     onLevelSelect,
     onInstructions,
     onExit,
     onBackToMenu,
+    onMuteToggle,
     onPauseToggle,
     onResume,
     onRestart,
@@ -175,6 +181,7 @@ export class UIManager {
     this.instructionsBackBtn.addEventListener("click", onBackToMenu);
     this.exitBackBtn.addEventListener("click", onBackToMenu);
 
+    this.muteBtn.addEventListener("click", onMuteToggle);
     this.pauseBtn.addEventListener("click", onPauseToggle);
     this.resumeBtn.addEventListener("click", onResume);
     this.pauseRestartBtn.addEventListener("click", onRestart);
