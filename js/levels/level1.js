@@ -1,6 +1,6 @@
 export const level1 = {
   id: 1,
-  name: "Workshop Courtyard",
+  name: "Calm Workshop",
   windLabel: "Gentle Breeze",
   targetWindSpeed: 12,
   skyTop: "#243542",
@@ -16,9 +16,7 @@ export const level1 = {
     { x: 430, y: 424, width: 165, height: 52 },
     { x: 785, y: 424, width: 135, height: 52 },
   ],
-  lanes: [
-    { x: 0, y: 235, width: 960, height: 12 },
-  ],
+  lanes: [{ x: 0, y: 235, width: 960, height: 12 }],
   platforms: [
     { x: 190, y: 380, width: 160, height: 18 },
     { x: 410, y: 315, width: 170, height: 18 },
@@ -34,7 +32,7 @@ export const level1 = {
     { id: 2, x: 696, y: 140, level: 1, radius: 28, rotorAngle: 195, optimalAngle: 35 },
   ],
   hazards: [
-    { id: 1, x: 358, y: 336, width: 14, height: 140, duration: 35 },
+    { id: 1, x: 358, y: 336, width: 14, height: 140, duration: 40 },
   ],
   collectibles: [],
   goal: null,

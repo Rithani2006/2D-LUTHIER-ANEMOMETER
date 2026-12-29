@@ -178,10 +178,16 @@ body {
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
-.level-card:hover {
+.level-card:hover:not(:disabled) {
   transform: translateY(-2px);
   border-color: var(--accent-wind);
   background: rgba(110, 198, 202, 0.1);
+}
+
+.level-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-color: rgba(183, 192, 200, 0.2);
 }
 
 .level-card-num {

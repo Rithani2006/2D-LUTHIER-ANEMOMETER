@@ -33,18 +33,22 @@ export class UIManager {
     this.gameOverMenuBtn = document.getElementById("gameover-menu-btn");
   }
 
-  renderLevelSelection(levels, onSelectLevel) {
+  renderLevelSelection(levels, unlockedCount, onSelectLevel) {
     this.levelGrid.innerHTML = "";
     levels.forEach((level, index) => {
+      const unlocked = index < unlockedCount;
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "level-card";
+      card.className = `level-card${unlocked ? "" : " locked"}`;
+      card.disabled = !unlocked;
       card.innerHTML = `
-        <span class="level-card-num">Level ${level.id}</span>
+        <span class="level-card-num">Level ${level.id}${unlocked ? "" : " · Locked"}</span>
         <span class="level-card-name">${level.name}</span>
-        <span class="level-card-wind">${level.windLabel}</span>
+        <span class="level-card-wind">${unlocked ? `${level.windLabel} · Target ${level.targetWindSpeed} m/s` : "Complete previous level"}</span>
       `;
-      card.addEventListener("click", () => onSelectLevel(index));
+      if (unlocked) {
+        card.addEventListener("click", () => onSelectLevel(index));
+      }
       this.levelGrid.appendChild(card);
     });
   }

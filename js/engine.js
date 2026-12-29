@@ -30,6 +30,8 @@ export class GameEngine {
     this.tuningMachine = null;
     this.levelEqualized = false;
     this.equalizedCount = 0;
+    this.unlockedLevels = this.loadProgress();
+    this.onProgressChange = null;
     this.lastTime = 0;
     this.rafId = null;
 
@@ -50,7 +52,32 @@ export class GameEngine {
     this.loop(this.lastTime);
   }
 
+  loadProgress() {
+    try {
+      const saved = parseInt(localStorage.getItem("la_unlocked_levels"), 10);
+      return Number.isFinite(saved) && saved >= 1
+        ? Math.min(saved, GAME_CONFIG.totalLevels)
+        : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  unlockNextLevel() {
+    const next = Math.min(this.currentLevelIndex + 2, GAME_CONFIG.totalLevels);
+    if (next > this.unlockedLevels) {
+      this.unlockedLevels = next;
+      try {
+        localStorage.setItem("la_unlocked_levels", String(this.unlockedLevels));
+      } catch {
+        // ignore storage errors
+      }
+      if (this.onProgressChange) this.onProgressChange(this.unlockedLevels);
+    }
+  }
+
   start(levelIndex = 0) {
+    if (levelIndex >= this.unlockedLevels) return;
     this.loadLevel(levelIndex);
     this.state = GAME_STATES.PLAYING;
     this.ui.showGameplay();
@@ -68,8 +95,18 @@ export class GameEngine {
       }
     }
     this.equalizedCount = aligned;
+    const allObstaclesCleared = this.obstacles.every((o) => o.resolved);
     this.levelEqualized =
-      this.anemometers.length > 0 && aligned === this.anemometers.length;
+      this.anemometers.length > 0 &&
+      aligned === this.anemometers.length &&
+      allObstaclesCleared;
+
+    if (this.levelEqualized) {
+      this.unlockNextLevel();
+      if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
+        this.loadLevel(this.currentLevelIndex + 1);
+      }
+    }
 
     if (this.state !== GAME_STATES.PLAYING) return;
     this.state = GAME_STATES.PAUSED;
@@ -153,8 +190,18 @@ export class GameEngine {
       }
     }
     this.equalizedCount = aligned;
+    const allObstaclesCleared = this.obstacles.every((o) => o.resolved);
     this.levelEqualized =
-      this.anemometers.length > 0 && aligned === this.anemometers.length;
+      this.anemometers.length > 0 &&
+      aligned === this.anemometers.length &&
+      allObstaclesCleared;
+
+    if (this.levelEqualized) {
+      this.unlockNextLevel();
+      if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
+        this.loadLevel(this.currentLevelIndex + 1);
+      }
+    }
 
     if (this.state !== GAME_STATES.PLAYING) return;
 
@@ -326,6 +373,24 @@ export class GameEngine {
       ctx.restore();
     }
 
+    if (this.state === GAME_STATES.PLAYING && this.levelEqualized) {
+      ctx.save();
+      ctx.textAlign = "center";
+      const hasNext = this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels;
+      const msg = hasNext
+        ? `Level Complete! Press [N] for Level ${this.currentLevelIndex + 2}`
+        : `Master Workshop Complete! You equalized all four realms!`;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.92)";
+      ctx.fillRect(width / 2 - 220, 56, 440, 34);
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(width / 2 - 220, 56, 440, 34);
+      ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText(msg, width / 2, 78);
+      ctx.restore();
+    }
+
     this.player.draw(ctx);
 
     if (this.state === GAME_STATES.PLAYING && this.tuningMachine) {
@@ -342,6 +407,24 @@ export class GameEngine {
       ctx.fillStyle = "#f4efe6";
       ctx.fillText(label, m.controlX, m.controlY - 24);
       ctx.restore();
+    }
+
+    if (this.state === GAME_STATES.PLAYING && this.levelEqualized) {
+      ctx.save();
+      ctx.textAlign = "center";
+      const hasNext = this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels;
+      const msg = hasNext
+        ? `Level Complete! Press [N] for Level ${this.currentLevelIndex + 2}`
+        : `Master Workshop Complete! You equalized all four realms!`;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.92)";
+      ctx.fillRect(width / 2 - 220, 56, 440, 34);
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(width / 2 - 220, 56, 440, 34);
+      ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText(msg, width / 2, 78);
+      ctx.restore();
     } else if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
       const m = this.nearbyMachine;
       ctx.save();
@@ -354,6 +437,24 @@ export class GameEngine {
       ctx.strokeRect(m.controlX - 64, m.controlY - 38, 128, 22);
       ctx.fillStyle = m.confirmed ? "#7ae582" : "#6ec6ca";
       ctx.fillText(`[E] Angle ${Math.round(m.rotorAngle)}°`, m.controlX, m.controlY - 23);
+      ctx.restore();
+    }
+
+    if (this.state === GAME_STATES.PLAYING && this.levelEqualized) {
+      ctx.save();
+      ctx.textAlign = "center";
+      const hasNext = this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels;
+      const msg = hasNext
+        ? `Level Complete! Press [N] for Level ${this.currentLevelIndex + 2}`
+        : `Master Workshop Complete! You equalized all four realms!`;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.92)";
+      ctx.fillRect(width / 2 - 220, 56, 440, 34);
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(width / 2 - 220, 56, 440, 34);
+      ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText(msg, width / 2, 78);
       ctx.restore();
     }
   }

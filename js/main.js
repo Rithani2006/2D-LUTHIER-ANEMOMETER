@@ -7,15 +7,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const ui = new UIManager();
   const game = new GameEngine(canvas, ui);
 
-  ui.renderLevelSelection(LEVELS, (index) => {
-    game.start(index);
-  });
+  const refreshLevelCards = () => {
+    ui.renderLevelSelection(LEVELS, game.unlockedLevels, (index) => {
+      game.start(index);
+    });
+  };
 
+  game.onProgressChange = refreshLevelCards;
+  refreshLevelCards();
   game.startLoop();
 
   ui.bindActions({
     onStart: () => game.start(0),
-    onLevelSelect: () => ui.showLevelSelect(),
+    onLevelSelect: () => {
+      refreshLevelCards();
+      ui.showLevelSelect();
+    },
     onInstructions: () => ui.showInstructions(),
     onExit: () => ui.showExit(),
     onBackToMenu: () => ui.showMenu(),
