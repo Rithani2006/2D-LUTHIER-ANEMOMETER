@@ -1,5 +1,7 @@
 import { GAME_CONFIG } from "./config.js";
 import { getLevel } from "./levels/index.js";
+import { Player } from "./player.js";
+import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
   constructor(canvas, ui) {
@@ -10,6 +12,7 @@ export class GameEngine {
     this.state = "menu";
     this.currentLevelIndex = 0;
     this.currentLevel = getLevel(0);
+    this.player = new Player(this.currentLevel.spawn);
     this.lastTime = 0;
     this.rafId = null;
 
@@ -29,8 +32,7 @@ export class GameEngine {
   start() {
     this.loadLevel(0);
     this.state = "playing";
-    this.ui.overlay.classList.add("hidden");
-    this.ui.hud.classList.remove("hidden");
+    this.ui.showGameplay();
     this.lastTime = performance.now();
     this.loop(this.lastTime);
   }
@@ -38,9 +40,8 @@ export class GameEngine {
   loadLevel(index) {
     this.currentLevelIndex = index;
     this.currentLevel = getLevel(index);
-    this.ui.level.textContent = `${this.currentLevel.id} / ${GAME_CONFIG.totalLevels}`;
-    this.ui.zone.textContent = this.currentLevel.name;
-    this.ui.wind.textContent = this.currentLevel.windLabel;
+    this.player.reset(this.currentLevel.spawn);
+    this.ui.updateHud(this.currentLevel);
   }
 
   loop(timestamp) {
@@ -53,8 +54,16 @@ export class GameEngine {
     this.rafId = requestAnimationFrame((time) => this.loop(time));
   }
 
-  update(_dt) {
+  update(dt) {
     if (this.state !== "playing") return;
+
+    this.player.update(dt, this.keys, this.currentLevel.windVector);
+    resolvePlatformCollisions(
+      this.player,
+      this.currentLevel.platforms,
+      this.canvas.width,
+      this.canvas.height - 64
+    );
   }
 
   render() {
@@ -67,26 +76,20 @@ export class GameEngine {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Ground baseline placeholder
+    // Ground baseline
     ctx.fillStyle = "rgba(15, 20, 26, 0.65)";
     ctx.fillRect(0, canvas.height - 64, canvas.width, 64);
 
-    // Minimal placeholder status text
-    ctx.fillStyle = "rgba(244, 239, 230, 0.85)";
-    ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = "center";
+    // Level label watermark
+    ctx.fillStyle = "rgba(244, 239, 230, 0.25)";
+    ctx.font = '600 18px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "right";
     ctx.fillText(
-      `Level ${level.id}: ${level.name}`,
-      canvas.width / 2,
-      canvas.height / 2 - 10
+      `Level ${level.id}/${GAME_CONFIG.totalLevels} · ${level.name}`,
+      canvas.width - 20,
+      32
     );
 
-    ctx.fillStyle = "rgba(110, 198, 202, 0.9)";
-    ctx.font = '400 15px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(
-      `Project initialized — ${GAME_CONFIG.totalLevels} playable levels prepared`,
-      canvas.width / 2,
-      canvas.height / 2 + 20
-    );
+    this.player.render(ctx);
   }
 }
