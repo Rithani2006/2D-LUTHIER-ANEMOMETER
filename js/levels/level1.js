@@ -28,6 +28,10 @@ export const level1 = {
     { x: 696, y: 140, radius: 34, blades: 6, phase: 0.8 },
     { x: 495, y: 205, radius: 22, blades: 4, phase: 1.5 },
   ],
+  anemometers: [
+    { id: 1, x: 263, y: 170, level: 0, radius: 24 },
+    { id: 2, x: 696, y: 140, level: 1, radius: 28 },
+  ],
   hazards: [],
   collectibles: [],
   goal: null,

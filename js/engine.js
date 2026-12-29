@@ -3,6 +3,7 @@ import { getLevel } from "./levels/index.js";
 import { Player } from "./player.js";
 import { InputManager } from "./input.js";
 import { WorkshopEnvironment } from "./environment.js";
+import { AnemometerMachine } from "./anemometer.js";
 import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
@@ -21,6 +22,7 @@ export class GameEngine {
     this.environment = new WorkshopEnvironment(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.currentLevel.spawn);
     this.pulses = [];
+    this.anemometers = [];
     this.nearbyMachine = null;
     this.lastTime = 0;
     this.rafId = null;
@@ -51,6 +53,9 @@ export class GameEngine {
 
   pause() {
     this.environment.update(dt, this.currentLevel.windVector);
+    for (const machine of this.anemometers) {
+      machine.update(dt, this.currentLevel.windVector);
+    }
 
     if (this.state !== GAME_STATES.PLAYING) return;
     this.state = GAME_STATES.PAUSED;
@@ -94,6 +99,9 @@ export class GameEngine {
     this.currentLevelIndex = index;
     this.currentLevel = getLevel(index);
     this.player.reset(this.currentLevel.spawn);
+    this.anemometers = (this.currentLevel.anemometers || []).map(
+      (cfg) => new AnemometerMachine(cfg)
+    );
     this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
@@ -115,6 +123,9 @@ export class GameEngine {
     }
 
     this.environment.update(dt, this.currentLevel.windVector);
+    for (const machine of this.anemometers) {
+      machine.update(dt, this.currentLevel.windVector);
+    }
 
     if (this.state !== GAME_STATES.PLAYING) return;
 
@@ -134,9 +145,10 @@ export class GameEngine {
 
     this.nearbyMachine = this.findNearbyMachine();
     if (this.input.wasPressed("KeyE") && this.nearbyMachine) {
+      this.nearbyMachine.cycleSpeed();
       this.pulses.push({
-        x: this.nearbyMachine.x,
-        y: this.nearbyMachine.y,
+        x: this.nearbyMachine.controlX,
+        y: this.nearbyMachine.controlY,
         radius: 10,
         alpha: 1,
       });
@@ -165,6 +177,11 @@ export class GameEngine {
 
     this.environment.draw(ctx, level);
 
+    // Soundboard-fret anemometer machines
+    for (const machine of this.anemometers) {
+      machine.draw(ctx, machine === this.nearbyMachine);
+    }
+
     // Mouse wind-pulse rings
     for (const pulse of this.pulses) {
       ctx.beginPath();
@@ -187,16 +204,17 @@ export class GameEngine {
     this.player.draw(ctx);
 
     if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
+      const m = this.nearbyMachine;
       ctx.save();
       ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
-      ctx.fillRect(this.nearbyMachine.x - 42, this.nearbyMachine.y - 36, 84, 22);
+      ctx.fillStyle = "rgba(20, 25, 31, 0.88)";
+      ctx.fillRect(m.controlX - 54, m.controlY - 38, 108, 22);
       ctx.strokeStyle = "#c9a15a";
       ctx.lineWidth = 1;
-      ctx.strokeRect(this.nearbyMachine.x - 42, this.nearbyMachine.y - 36, 84, 22);
-      ctx.fillStyle = "#6ec6ca";
-      ctx.fillText("[E] Tune", this.nearbyMachine.x, this.nearbyMachine.y - 21);
+      ctx.strokeRect(m.controlX - 54, m.controlY - 38, 108, 22);
+      ctx.fillStyle = m.speedConfig.color;
+      ctx.fillText(`[E] ${m.speedConfig.label}`, m.controlX, m.controlY - 23);
       ctx.restore();
     }
   }
@@ -204,15 +222,11 @@ export class GameEngine {
   findNearbyMachine() {
     const px = this.player.x + this.player.width / 2;
     const py = this.player.y + this.player.height / 2;
-    const machines = (this.currentLevel.towers || []).map((t) => ({
-      x: t.x + t.width / 2,
-      y: Math.min(py, t.y + t.height - 20),
-    }));
 
     let closest = null;
-    let bestDist = 85;
-    for (const m of machines) {
-      const dist = Math.hypot(px - m.x, py - m.y);
+    let bestDist = 95;
+    for (const m of this.anemometers) {
+      const dist = Math.hypot(px - m.controlX, py - m.controlY);
       if (dist < bestDist) {
         bestDist = dist;
         closest = m;
