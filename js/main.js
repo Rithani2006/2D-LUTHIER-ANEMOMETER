@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
     onPauseToggle: () => game.togglePause(),
     onResume: () => game.resume(),
     onRestart: () => game.restart(),
+    onNextLevel: () => game.nextLevel(),
     onMenu: () => game.returnToMenu(),
+    onReplayAll: () => game.start(0),
   });
 });

@@ -111,10 +111,15 @@ export class GameEngine {
       if (!this.completePlayed) {
         this.completePlayed = true;
         this.sfx.playLevelComplete();
-      }
-      this.unlockNextLevel();
-      if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
-        this.loadLevel(this.currentLevelIndex + 1);
+        this.unlockNextLevel();
+        if (this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
+          this.state = GAME_STATES.PAUSED;
+          this.ui.showLevelComplete(this.currentLevel, this.timeLeft);
+        } else {
+          this.state = GAME_STATES.PAUSED;
+          this.ui.showVictory();
+        }
+        return;
       }
     }
 
@@ -154,6 +159,18 @@ export class GameEngine {
     this.loadLevel(this.currentLevelIndex);
     this.state = GAME_STATES.PLAYING;
     this.ui.showGameplay();
+  }
+
+  nextLevel() {
+    const nextIdx = this.currentLevelIndex + 1;
+    if (nextIdx < GAME_CONFIG.totalLevels) {
+      this.loadLevel(nextIdx);
+      this.state = GAME_STATES.PLAYING;
+      this.ui.showGameplay();
+    } else {
+      this.state = GAME_STATES.PAUSED;
+      this.ui.showVictory();
+    }
   }
 
   returnToMenu() {
@@ -228,10 +245,15 @@ export class GameEngine {
       if (!this.completePlayed) {
         this.completePlayed = true;
         this.sfx.playLevelComplete();
-      }
-      this.unlockNextLevel();
-      if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
-        this.loadLevel(this.currentLevelIndex + 1);
+        this.unlockNextLevel();
+        if (this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
+          this.state = GAME_STATES.PAUSED;
+          this.ui.showLevelComplete(this.currentLevel, this.timeLeft);
+        } else {
+          this.state = GAME_STATES.PAUSED;
+          this.ui.showVictory();
+        }
+        return;
       }
     }
 

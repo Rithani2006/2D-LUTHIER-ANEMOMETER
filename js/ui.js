@@ -8,6 +8,10 @@ export class UIManager {
     this.instructionsOverlay = document.getElementById("overlay-instructions");
     this.exitOverlay = document.getElementById("overlay-exit");
     this.pauseOverlay = document.getElementById("overlay-pause");
+    this.levelCompleteOverlay = document.getElementById("overlay-level-complete");
+    this.completeTitle = document.getElementById("complete-title");
+    this.completeSummary = document.getElementById("complete-summary");
+    this.victoryOverlay = document.getElementById("overlay-victory");
     this.gameOverOverlay = document.getElementById("overlay-gameover");
     this.gameOverReason = document.getElementById("gameover-reason");
 
@@ -33,6 +37,11 @@ export class UIManager {
     this.pauseMenuBtn = document.getElementById("pause-menu-btn");
     this.retryBtn = document.getElementById("retry-btn");
     this.gameOverMenuBtn = document.getElementById("gameover-menu-btn");
+    this.nextLevelBtn = document.getElementById("next-level-btn");
+    this.completeRestartBtn = document.getElementById("complete-restart-btn");
+    this.completeMenuBtn = document.getElementById("complete-menu-btn");
+    this.victoryReplayBtn = document.getElementById("victory-replay-btn");
+    this.victoryMenuBtn = document.getElementById("victory-menu-btn");
   }
 
   renderLevelSelection(levels, unlockedCount, onSelectLevel) {
@@ -84,6 +93,8 @@ export class UIManager {
     this.instructionsOverlay.classList.add("hidden");
     this.exitOverlay.classList.add("hidden");
     this.pauseOverlay.classList.add("hidden");
+    this.levelCompleteOverlay.classList.add("hidden");
+    this.victoryOverlay.classList.add("hidden");
     this.gameOverOverlay.classList.add("hidden");
   }
 
@@ -122,6 +133,20 @@ export class UIManager {
     this.hud.classList.remove("hidden");
   }
 
+  showLevelComplete(level, timeLeft) {
+    this.hideAllOverlays();
+    this.completeTitle.textContent = `${level.name} Cleared!`;
+    this.completeSummary.textContent = `Balanced with ${Math.ceil(timeLeft)}s remaining. Level ${level.id + 1} is now unlocked.`;
+    this.levelCompleteOverlay.classList.remove("hidden");
+    this.hud.classList.remove("hidden");
+  }
+
+  showVictory() {
+    this.hideAllOverlays();
+    this.victoryOverlay.classList.remove("hidden");
+    this.hud.classList.add("hidden");
+  }
+
   showGameOver(reason = "The winds grew too fierce.") {
     this.hideAllOverlays();
     this.gameOverReason.textContent = reason;
@@ -138,7 +163,9 @@ export class UIManager {
     onPauseToggle,
     onResume,
     onRestart,
+    onNextLevel,
     onMenu,
+    onReplayAll,
   }) {
     this.startBtn.addEventListener("click", onStart);
     this.levelSelectBtn.addEventListener("click", onLevelSelect);
@@ -154,5 +181,10 @@ export class UIManager {
     this.pauseMenuBtn.addEventListener("click", onMenu);
     this.retryBtn.addEventListener("click", onRestart);
     this.gameOverMenuBtn.addEventListener("click", onMenu);
+    this.nextLevelBtn.addEventListener("click", onNextLevel);
+    this.completeRestartBtn.addEventListener("click", onRestart);
+    this.completeMenuBtn.addEventListener("click", onMenu);
+    this.victoryReplayBtn.addEventListener("click", onReplayAll);
+    this.victoryMenuBtn.addEventListener("click", onMenu);
   }
 }
