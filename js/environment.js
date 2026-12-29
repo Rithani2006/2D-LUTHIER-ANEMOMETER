@@ -3,6 +3,8 @@ export class WorkshopEnvironment {
     this.width = width;
     this.height = height;
     this.time = 0;
+    this.cachedLevelId = null;
+    this.staticCache = null;
 
     // Subtle floating sawdust motes in workshop light beams
     this.motes = Array.from({ length: 28 }, (_, i) => ({
@@ -28,16 +30,40 @@ export class WorkshopEnvironment {
   }
 
   draw(ctx, level) {
-    this.drawBackdrop(ctx, level);
-    this.drawWindowsAndLight(ctx);
-    this.drawConnectedLanes(ctx, level);
-    this.drawMechanicalTowers(ctx, level.towers || []);
-    this.drawWoodenBenches(ctx, level.benches || []);
-    this.drawPlatforms(ctx, level.platforms || []);
+    this.drawStaticLayer(ctx, level);
     this.drawWindRotors(ctx, level.rotors || [], level.windVector);
-    this.drawGroundLane(ctx);
     this.drawFrictionZones(ctx, level.zones || []);
     this.drawMotes(ctx);
+  }
+
+  drawStaticLayer(ctx, level) {
+    if (typeof document === "undefined") {
+      this.drawBackdrop(ctx, level);
+      this.drawWindowsAndLight(ctx);
+      this.drawConnectedLanes(ctx, level);
+      this.drawMechanicalTowers(ctx, level.towers || []);
+      this.drawWoodenBenches(ctx, level.benches || []);
+      this.drawPlatforms(ctx, level.platforms || []);
+      this.drawGroundLane(ctx);
+      return;
+    }
+
+    if (!this.staticCache || this.cachedLevelId !== level.id) {
+      this.cachedLevelId = level.id;
+      this.staticCache = document.createElement("canvas");
+      this.staticCache.width = this.width;
+      this.staticCache.height = this.height;
+      const offCtx = this.staticCache.getContext("2d");
+      this.drawBackdrop(offCtx, level);
+      this.drawWindowsAndLight(offCtx);
+      this.drawConnectedLanes(offCtx, level);
+      this.drawMechanicalTowers(offCtx, level.towers || []);
+      this.drawWoodenBenches(offCtx, level.benches || []);
+      this.drawPlatforms(offCtx, level.platforms || []);
+      this.drawGroundLane(offCtx);
+    }
+
+    ctx.drawImage(this.staticCache, 0, 0);
   }
 
   drawFrictionZones(ctx, zones) {
