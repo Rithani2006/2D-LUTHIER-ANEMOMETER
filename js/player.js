@@ -36,7 +36,7 @@ export class Player {
     this.animState = "interact";
   }
 
-  update(dt, input, windVector = { x: 0, y: 0 }) {
+  update(dt, input, windVector = { x: 0, y: 0 }, frictionMode = "normal") {
     this.animTime += dt;
 
     const moveRight = input.isDown("ArrowRight") || input.isDown("KeyD") ? 1 : 0;
@@ -55,7 +55,15 @@ export class Player {
       this.interactTimer = Math.max(0, this.interactTimer - dt);
     }
 
-    const activeMaxSpeed = this.interactTimer > 0 ? this.maxSpeed * 0.45 : this.maxSpeed;
+    const speedScale = frictionMode === "high" ? 0.62 : 1;
+    const activeFriction =
+      frictionMode === "zero"
+        ? 140
+        : frictionMode === "high"
+        ? 2900
+        : this.friction;
+    const activeMaxSpeed =
+      (this.interactTimer > 0 ? this.maxSpeed * 0.45 : this.maxSpeed) * speedScale;
     const targetVx = moveDir * activeMaxSpeed + windVector.x * 35;
 
     if (moveDir !== 0) {
@@ -67,9 +75,9 @@ export class Player {
     } else {
       const restVx = windVector.x * 20;
       if (this.vx < restVx) {
-        this.vx = Math.min(this.vx + this.friction * dt, restVx);
+        this.vx = Math.min(this.vx + activeFriction * dt, restVx);
       } else if (this.vx > restVx) {
-        this.vx = Math.max(this.vx - this.friction * dt, restVx);
+        this.vx = Math.max(this.vx - activeFriction * dt, restVx);
       }
     }
 

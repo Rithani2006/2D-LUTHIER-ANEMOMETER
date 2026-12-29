@@ -36,7 +36,28 @@ export class WorkshopEnvironment {
     this.drawPlatforms(ctx, level.platforms || []);
     this.drawWindRotors(ctx, level.rotors || [], level.windVector);
     this.drawGroundLane(ctx);
+    this.drawFrictionZones(ctx, level.zones || []);
     this.drawMotes(ctx);
+  }
+
+  drawFrictionZones(ctx, zones) {
+    for (const z of zones) {
+      const isZero = z.type === "zero";
+      ctx.save();
+      ctx.fillStyle = isZero
+        ? "rgba(110, 198, 202, 0.32)"
+        : "rgba(224, 159, 90, 0.32)";
+      ctx.fillRect(z.x, z.y, z.width, z.height);
+      ctx.strokeStyle = isZero ? "#6ec6ca" : "#e09f5a";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(z.x, z.y, z.width, z.height);
+
+      ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillStyle = isZero ? "#9de8ec" : "#f6c98e";
+      ctx.fillText(z.label || "", z.x + z.width / 2, z.y + 11);
+      ctx.restore();
+    }
   }
 
   drawBackdrop(ctx, level) {

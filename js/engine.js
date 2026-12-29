@@ -230,7 +230,15 @@ export class GameEngine {
       return;
     }
 
-    this.player.update(dt, this.input, this.currentLevel.windVector);
+    let frictionMode = "normal";
+    const px = this.player.x + this.player.width / 2;
+    for (const z of this.currentLevel.zones || []) {
+      if (px >= z.x && px <= z.x + z.width && this.player.onGround) {
+        frictionMode = z.type;
+        break;
+      }
+    }
+    this.player.update(dt, this.input, this.currentLevel.windVector, frictionMode);
     // Update dissonant string tension obstacles
     this.nearbyObstacle = null;
     for (const obs of this.obstacles) {
