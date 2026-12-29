@@ -21,18 +21,47 @@
         <span class="hud-label">Wind</span>
         <span id="hud-wind" class="hud-value">Calm</span>
       </div>
+      <button id="pause-btn" class="hud-btn" type="button" aria-label="Pause game">Pause</button>
     </header>
 
     <div class="canvas-frame">
       <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <div id="overlay" class="overlay">
+      <!-- Menu Overlay -->
+      <div id="overlay-menu" class="overlay">
         <div class="overlay-card">
           <p class="eyebrow">2D Adventure</p>
           <h1>Luthier Anemometer</h1>
           <p class="subtitle">Tune the winds across four handcrafted realms.</p>
           <div class="level-preview" id="level-preview"></div>
           <button id="start-btn" class="primary-btn" type="button">Begin Journey</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay hidden">
+        <div class="overlay-card">
+          <p class="eyebrow">Paused</p>
+          <h2>Take a Breath</h2>
+          <p class="subtitle">Press Esc or P to resume your journey.</p>
+          <div class="btn-row">
+            <button id="resume-btn" class="primary-btn" type="button">Resume</button>
+            <button id="pause-restart-btn" class="secondary-btn" type="button">Restart</button>
+            <button id="pause-menu-btn" class="secondary-btn" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay hidden">
+        <div class="overlay-card">
+          <p class="eyebrow">Journey Ended</p>
+          <h2>Game Over</h2>
+          <p id="gameover-reason" class="subtitle">The winds grew too fierce.</p>
+          <div class="btn-row">
+            <button id="retry-btn" class="primary-btn" type="button">Try Again</button>
+            <button id="gameover-menu-btn" class="secondary-btn" type="button">Menu</button>
+          </div>
         </div>
       </div>
     </div>

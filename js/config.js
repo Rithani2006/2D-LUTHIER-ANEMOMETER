@@ -1,3 +1,10 @@
+export const GAME_STATES = {
+  MENU: "menu",
+  PLAYING: "playing",
+  PAUSED: "paused",
+  GAME_OVER: "gameover",
+};
+
 export const GAME_CONFIG = {
   title: "Luthier Anemometer",
   width: 960,

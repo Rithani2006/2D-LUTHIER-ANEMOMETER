@@ -8,9 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
   ui.renderLevelPreview(LEVELS);
 
   const game = new GameEngine(canvas, ui);
-  game.render();
+  game.startLoop();
 
-  ui.onStart(() => {
-    game.start();
+  ui.bindActions({
+    onStart: () => game.start(),
+    onPauseToggle: () => game.togglePause(),
+    onResume: () => game.resume(),
+    onRestart: () => game.restart(),
+    onMenu: () => game.returnToMenu(),
   });
 });
