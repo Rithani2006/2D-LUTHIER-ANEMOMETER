@@ -119,11 +119,17 @@ export class GameEngine {
     if (this.state !== GAME_STATES.PLAYING) return;
 
     this.player.update(dt, this.input, this.currentLevel.windVector);
+    const solidObstacles = [
+      ...(this.currentLevel.benches || []),
+      ...(this.currentLevel.towers || []),
+    ];
+
     resolvePlatformCollisions(
       this.player,
       this.currentLevel.platforms,
       this.logicalWidth,
-      this.logicalHeight - 64
+      this.logicalHeight - 64,
+      solidObstacles
     );
 
     this.nearbyMachine = this.findNearbyMachine();
