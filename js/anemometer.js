@@ -69,6 +69,8 @@ export class AnemometerMachine {
 
   draw(ctx, isNearby = false, isTuning = false, targetWindSpeed = 12, maxWind = 35) {
     const cfg = this.speedConfig;
+    const isBalanced = this.isOnTarget(targetWindSpeed);
+    const statusColor = isBalanced ? "#4ade80" : "#f87171";
 
     ctx.save();
     ctx.translate(this.x, this.y);
@@ -76,14 +78,8 @@ export class AnemometerMachine {
     // Mechanical base (brass plinth + soundboard fret gauge)
     ctx.fillStyle = "#2b1f16";
     ctx.fillRect(-20, -22, 40, 22);
-    ctx.strokeStyle = isTuning
-      ? "#6ec6ca"
-      : this.confirmed
-      ? "#7ae582"
-      : isNearby
-      ? "#6ec6ca"
-      : "#c9a15a";
-    ctx.lineWidth = isTuning || isNearby ? 2.5 : 1.5;
+    ctx.strokeStyle = isTuning ? "#6ec6ca" : statusColor;
+    ctx.lineWidth = isTuning || isNearby ? 2.5 : 1.8;
     ctx.strokeRect(-20, -22, 40, 22);
 
     // Soundboard fret bars (3 tuning levels)
@@ -152,10 +148,10 @@ export class AnemometerMachine {
       ctx.globalAlpha = 1;
     }
 
-    // Interactive control point LED indicator
-    ctx.fillStyle = isTuning ? "#ffffff" : this.confirmed ? "#7ae582" : isNearby ? "#6ec6ca" : cfg.color;
+    // Interactive control point LED indicator (green = balanced, red = unbalanced)
+    ctx.fillStyle = isTuning ? "#ffffff" : statusColor;
     ctx.beginPath();
-    ctx.arc(0, -16, isTuning || isNearby ? 4 : 3, 0, Math.PI * 2);
+    ctx.arc(0, -16, isTuning || isNearby ? 4.5 : 3.5, 0, Math.PI * 2);
     ctx.fill();
 
     // Directional angle indicator needle
@@ -163,7 +159,7 @@ export class AnemometerMachine {
     ctx.save();
     ctx.translate(0, hubY);
     ctx.rotate(rad);
-    ctx.strokeStyle = this.confirmed ? "#7ae582" : "#f4efe6";
+    ctx.strokeStyle = statusColor;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -178,10 +174,10 @@ export class AnemometerMachine {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
     ctx.fillRect(-22, 3, 44, 16);
-    ctx.strokeStyle = isTuning ? "#6ec6ca" : this.confirmed ? "#7ae582" : "rgba(201, 161, 90, 0.55)";
+    ctx.strokeStyle = isTuning ? "#6ec6ca" : statusColor;
     ctx.lineWidth = 1;
     ctx.strokeRect(-22, 3, 44, 16);
-    ctx.fillStyle = this.confirmed ? "#7ae582" : "#f4efe6";
+    ctx.fillStyle = statusColor;
     ctx.fillText(`${Math.round(this.rotorAngle)}°`, 0, 15);
 
     // Individual analog wind-speed gauge dial
@@ -196,6 +192,7 @@ export class AnemometerMachine {
     const ratio = Math.max(0, Math.min(this.displaySpeed / maxWind, 1));
     const targetRatio = Math.max(0, Math.min(targetWindSpeed / maxWind, 1));
     const onTarget = Math.abs(this.windSpeed - targetWindSpeed) <= 2;
+    const statusColor = onTarget ? "#4ade80" : "#f87171";
 
     ctx.save();
     ctx.translate(gx, gy);
@@ -205,7 +202,7 @@ export class AnemometerMachine {
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = onTarget ? "#7ae582" : "#c9a15a";
+    ctx.strokeStyle = statusColor;
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -218,7 +215,7 @@ export class AnemometerMachine {
 
     // Target marker tick
     const tAng = startAngle + targetRatio * sweep;
-    ctx.strokeStyle = "#7ae582";
+    ctx.strokeStyle = "#4ade80";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(Math.cos(tAng) * (r - 7), Math.sin(tAng) * (r - 7));
@@ -227,7 +224,7 @@ export class AnemometerMachine {
 
     // Animated needle
     const nAng = startAngle + ratio * sweep;
-    ctx.strokeStyle = onTarget ? "#7ae582" : "#e09f5a";
+    ctx.strokeStyle = statusColor;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -240,10 +237,10 @@ export class AnemometerMachine {
     ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Numerical m/s readout
+    // Numerical m/s readout + balanced/unbalanced color
     ctx.font = '600 9.5px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = "center";
-    ctx.fillStyle = onTarget ? "#7ae582" : "#6ec6ca";
+    ctx.fillStyle = statusColor;
     ctx.fillText(`${this.windSpeed.toFixed(1)}`, 0, r + 10);
 
     ctx.restore();

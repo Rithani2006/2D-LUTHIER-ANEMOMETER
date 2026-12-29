@@ -254,7 +254,7 @@ export class GameEngine {
       32
     );
 
-    // Objective progress badge
+    // Objective progress badge with per-tower green/red indicator dots
     if (this.state === GAME_STATES.PLAYING && this.anemometers.length > 0) {
       ctx.save();
       ctx.textAlign = "left";
@@ -262,16 +262,27 @@ export class GameEngine {
       const total = this.anemometers.length;
       const done = this.levelEqualized;
       const badgeText = done
-        ? `✓ Equalized: ${this.equalizedCount}/${total} (${targetSpeed} m/s)`
-        : `Equalize Gauges: ${this.equalizedCount}/${total} · Target ${targetSpeed} m/s`;
-      const badgeW = done ? 245 : 275;
-      ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
-      ctx.fillRect(16, 14, badgeW, 26);
-      ctx.strokeStyle = done ? "#7ae582" : "#c9a15a";
+        ? `✓ Balanced: ${this.equalizedCount}/${total} (${targetSpeed} m/s)`
+        : `Towers: ${this.equalizedCount}/${total} · Target ${targetSpeed} m/s`;
+      const dotsWidth = total * 16 + 10;
+      const badgeW = 240 + dotsWidth;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.88)";
+      ctx.fillRect(16, 14, badgeW, 28);
+      ctx.strokeStyle = done ? "#4ade80" : "#f87171";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(16, 14, badgeW, 26);
-      ctx.fillStyle = done ? "#7ae582" : "#f4efe6";
-      ctx.fillText(badgeText, 26, 31);
+      ctx.strokeRect(16, 14, badgeW, 28);
+      ctx.fillStyle = done ? "#4ade80" : "#f4efe6";
+      ctx.fillText(badgeText, 26, 32);
+
+      // Per-tower indicator dots (green = balanced, red = unbalanced)
+      const startX = 16 + badgeW - dotsWidth + 8;
+      this.anemometers.forEach((m, idx) => {
+        const balanced = m.isOnTarget(targetSpeed);
+        ctx.fillStyle = balanced ? "#4ade80" : "#f87171";
+        ctx.beginPath();
+        ctx.arc(startX + idx * 16, 28, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
       ctx.restore();
     }
 
