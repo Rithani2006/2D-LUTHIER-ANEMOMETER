@@ -14,6 +14,15 @@ export class WorkshopEnvironment {
       speed: 8 + (i % 5) * 4,
       alpha: 0.16 + (i % 4) * 0.08,
     }));
+
+    // Animated wind-streak ribbons driven by windVector
+    this.streaks = Array.from({ length: 12 }, (_, i) => ({
+      x: (i * 113) % width,
+      y: 70 + ((i * 73) % (height - 170)),
+      len: 42 + (i % 4) * 18,
+      speed: 70 + (i % 5) * 24,
+      alpha: 0.08 + (i % 3) * 0.04,
+    }));
   }
 
   update(dt, windVector = { x: 0.2, y: 0 }) {
@@ -27,13 +36,37 @@ export class WorkshopEnvironment {
       if (mote.x > this.width + 8) mote.x = -8;
       if (mote.x < -8) mote.x = this.width + 8;
     }
+
+    const dir = windVector.x >= 0 ? 1 : -1;
+    const mag = 0.6 + Math.abs(windVector.x) * 2.2;
+    for (const s of this.streaks) {
+      s.x += s.speed * mag * dir * dt;
+      if (s.x > this.width + s.len) s.x = -s.len;
+      if (s.x < -s.len) s.x = this.width + s.len;
+    }
   }
 
   draw(ctx, level) {
     this.drawStaticLayer(ctx, level);
+    this.drawWindStreaks(ctx, level.windVector);
     this.drawWindRotors(ctx, level.rotors || [], level.windVector);
     this.drawFrictionZones(ctx, level.zones || []);
     this.drawMotes(ctx);
+  }
+
+  drawWindStreaks(ctx, windVector = { x: 0.2, y: 0 }) {
+    const tilt = windVector.y * 18;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineWidth = 1.5;
+    for (const s of this.streaks) {
+      ctx.strokeStyle = `rgba(110, 198, 202, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + s.len, s.y + tilt);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   drawStaticLayer(ctx, level) {
