@@ -389,6 +389,15 @@ export class GameEngine {
       ctx.fillStyle = "#4ade80";
       ctx.fillText(msg, width / 2, 78);
       ctx.restore();
+    } else if (this.state === GAME_STATES.PLAYING && level.hint) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = '500 13px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "rgba(20, 25, 31, 0.78)";
+      ctx.fillRect(width / 2 - 270, height - 38, 540, 24);
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillText(level.hint, width / 2, height - 22);
+      ctx.restore();
     }
 
     this.player.draw(ctx);
@@ -425,6 +434,15 @@ export class GameEngine {
       ctx.fillStyle = "#4ade80";
       ctx.fillText(msg, width / 2, 78);
       ctx.restore();
+    } else if (this.state === GAME_STATES.PLAYING && level.hint) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = '500 13px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "rgba(20, 25, 31, 0.78)";
+      ctx.fillRect(width / 2 - 270, height - 38, 540, 24);
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillText(level.hint, width / 2, height - 22);
+      ctx.restore();
     } else if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
       const m = this.nearbyMachine;
       ctx.save();
@@ -455,6 +473,15 @@ export class GameEngine {
       ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
       ctx.fillStyle = "#4ade80";
       ctx.fillText(msg, width / 2, 78);
+      ctx.restore();
+    } else if (this.state === GAME_STATES.PLAYING && level.hint) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = '500 13px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = "rgba(20, 25, 31, 0.78)";
+      ctx.fillRect(width / 2 - 270, height - 38, 540, 24);
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillText(level.hint, width / 2, height - 22);
       ctx.restore();
     }
   }
