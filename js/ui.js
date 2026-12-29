@@ -12,9 +12,11 @@ export class UIManager {
     this.gameOverReason = document.getElementById("gameover-reason");
 
     this.levelText = document.getElementById("hud-level");
-    this.zoneText = document.getElementById("hud-zone");
-    this.windText = document.getElementById("hud-wind");
+    this.timerText = document.getElementById("hud-timer");
     this.targetText = document.getElementById("hud-target");
+    this.angleText = document.getElementById("hud-angle");
+    this.frictionText = document.getElementById("hud-friction");
+    this.progressText = document.getElementById("hud-progress");
     this.levelGrid = document.getElementById("level-grid");
 
     this.startBtn = document.getElementById("start-btn");
@@ -55,9 +57,25 @@ export class UIManager {
 
   updateHud(level) {
     this.levelText.textContent = `${level.id} / ${GAME_CONFIG.totalLevels}`;
-    this.zoneText.textContent = level.name;
-    this.windText.textContent = level.windLabel;
     this.targetText.textContent = `${level.targetWindSpeed || 12} m/s`;
+    this.timerText.textContent = `${level.timeLimit || 120}s`;
+    this.angleText.textContent = "--°";
+    this.frictionText.textContent = "Normal";
+    this.progressText.textContent = `0/${(level.anemometers || []).length}`;
+  }
+
+  updateLiveHud({ timeLeft, frictionMode, angle, balanced, total }) {
+    const secs = Math.max(0, Math.ceil(timeLeft));
+    this.timerText.textContent = `${secs}s`;
+    this.timerText.style.color = secs <= 20 ? "#f87171" : "#6ec6ca";
+    this.angleText.textContent = angle !== null ? `${Math.round(angle)}°` : "--°";
+    this.frictionText.textContent =
+      frictionMode === "zero"
+        ? "Zero"
+        : frictionMode === "high"
+        ? "High"
+        : "Normal";
+    this.progressText.textContent = `${balanced}/${total}`;
   }
 
   hideAllOverlays() {

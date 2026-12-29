@@ -3,6 +3,7 @@ export const level3 = {
   name: "Dissonant Workshop",
   windLabel: "Rising Updrafts",
   targetWindSpeed: 24,
+  timeLimit: 90,
   hint: "Tune all 3 towers & silence both dissonant string barriers before tension snaps!",
   skyTop: "#272442",
   skyBottom: "#514a7a",

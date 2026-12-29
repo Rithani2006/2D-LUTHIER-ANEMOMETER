@@ -30,6 +30,8 @@ export class GameEngine {
     this.tuningMachine = null;
     this.levelEqualized = false;
     this.equalizedCount = 0;
+    this.timeLeft = 120;
+    this.currentFrictionMode = "normal";
     this.unlockedLevels = this.loadProgress();
     this.onProgressChange = null;
     this.lastTime = 0;
@@ -109,6 +111,15 @@ export class GameEngine {
     }
 
     if (this.state !== GAME_STATES.PLAYING) return;
+
+    // Level countdown timer
+    if (!this.levelEqualized) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this.triggerGameOver("Time ran out before the workshop was balanced!");
+        return;
+      }
+    }
     this.state = GAME_STATES.PAUSED;
     this.ui.showPause();
   }
@@ -160,6 +171,8 @@ export class GameEngine {
     this.tuningMachine = null;
     this.levelEqualized = false;
     this.equalizedCount = 0;
+    this.timeLeft = this.currentLevel.timeLimit || 120;
+    this.currentFrictionMode = "normal";
     this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
@@ -205,6 +218,15 @@ export class GameEngine {
 
     if (this.state !== GAME_STATES.PLAYING) return;
 
+    // Level countdown timer
+    if (!this.levelEqualized) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this.triggerGameOver("Time ran out before the workshop was balanced!");
+        return;
+      }
+    }
+
     // If currently tuning an anemometer, arrow keys adjust its rotor angle
     if (this.tuningMachine) {
       const m = this.tuningMachine;
@@ -238,7 +260,21 @@ export class GameEngine {
         break;
       }
     }
+    this.currentFrictionMode = frictionMode;
     this.player.update(dt, this.input, this.currentLevel.windVector, frictionMode);
+
+    const activeAngle = this.tuningMachine
+      ? this.tuningMachine.rotorAngle
+      : this.nearbyMachine
+      ? this.nearbyMachine.rotorAngle
+      : null;
+    this.ui.updateLiveHud({
+      timeLeft: this.timeLeft,
+      frictionMode: this.currentFrictionMode,
+      angle: activeAngle,
+      balanced: this.equalizedCount,
+      total: this.anemometers.length,
+    });
     // Update dissonant string tension obstacles
     this.nearbyObstacle = null;
     for (const obs of this.obstacles) {

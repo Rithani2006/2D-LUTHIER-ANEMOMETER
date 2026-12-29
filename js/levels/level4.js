@@ -3,6 +3,7 @@ export const level4 = {
   name: "Master Workshop",
   windLabel: "Gale Force",
   targetWindSpeed: 30,
+  timeLimit: 75,
   hint: "Final Challenge: Clear all 3 string barriers & balance all 4 towers to 30 m/s!",
   skyTop: "#2f1e1e",
   skyBottom: "#6b3a2e",

@@ -3,6 +3,7 @@ export const level2 = {
   name: "Split Workshop",
   windLabel: "Shifting Gusts",
   targetWindSpeed: 18,
+  timeLimit: 105,
   hint: "Cross High-Friction (amber) & Zero-Friction (teal) zones to balance all 3 split towers.",
   skyTop: "#1b2e2a",
   skyBottom: "#3b5e54",

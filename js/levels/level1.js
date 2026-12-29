@@ -3,6 +3,7 @@ export const level1 = {
   name: "Calm Workshop",
   windLabel: "Calm Breeze",
   targetWindSpeed: 12,
+  timeLimit: 120,
   hint: "Walk to each tower, press [E], adjust angle with ← / →, press Enter to confirm.",
   skyTop: "#243542",
   skyBottom: "#415460",
