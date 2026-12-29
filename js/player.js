@@ -9,6 +9,8 @@ export class Player {
     this.friction = 1600;
     this.jumpForce = -430;
     this.onGround = false;
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
 
     this.facing = 1; // 1 = right, -1 = left
     this.animState = "idle"; // "idle" | "walk" | "interact"
@@ -82,11 +84,25 @@ export class Player {
     }
 
     const jumpPressed =
-      input.isDown("ArrowUp") || input.isDown("KeyW") || input.isDown("Space");
+      input.wasPressed("ArrowUp") || input.wasPressed("KeyW") || input.wasPressed("Space");
 
-    if (jumpPressed && this.onGround) {
+    if (this.onGround) {
+      this.coyoteTimer = 0.1;
+    } else {
+      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
+
+    if (jumpPressed) {
+      this.jumpBufferTimer = 0.12;
+    } else {
+      this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+    }
+
+    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
       this.vy = this.jumpForce;
       this.onGround = false;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
     }
 
     this.vy = Math.min(

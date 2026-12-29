@@ -61,9 +61,25 @@ export class WorkshopEnvironment {
       this.drawWoodenBenches(offCtx, level.benches || []);
       this.drawPlatforms(offCtx, level.platforms || []);
       this.drawGroundLane(offCtx);
+      this.drawVignette(offCtx);
     }
 
     ctx.drawImage(this.staticCache, 0, 0);
+  }
+
+  drawVignette(ctx) {
+    const vig = ctx.createRadialGradient(
+      this.width / 2,
+      this.height / 2,
+      this.width * 0.28,
+      this.width / 2,
+      this.height / 2,
+      this.width * 0.65
+    );
+    vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vig.addColorStop(1, "rgba(10, 8, 6, 0.42)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, this.width, this.height);
   }
 
   drawFrictionZones(ctx, zones) {
