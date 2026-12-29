@@ -25,6 +25,8 @@ export class GameEngine {
     this.anemometers = [];
     this.nearbyMachine = null;
     this.tuningMachine = null;
+    this.levelEqualized = false;
+    this.equalizedCount = 0;
     this.lastTime = 0;
     this.rafId = null;
 
@@ -54,9 +56,17 @@ export class GameEngine {
 
   pause() {
     this.environment.update(dt, this.currentLevel.windVector);
+    const targetSpeed = this.currentLevel.targetWindSpeed || 12;
+    let aligned = 0;
     for (const machine of this.anemometers) {
       machine.update(dt, this.currentLevel.windVector);
+      if (machine.isOnTarget(targetSpeed)) {
+        aligned += 1;
+      }
     }
+    this.equalizedCount = aligned;
+    this.levelEqualized =
+      this.anemometers.length > 0 && aligned === this.anemometers.length;
 
     if (this.state !== GAME_STATES.PLAYING) return;
     this.state = GAME_STATES.PAUSED;
@@ -104,6 +114,8 @@ export class GameEngine {
       (cfg) => new AnemometerMachine(cfg)
     );
     this.tuningMachine = null;
+    this.levelEqualized = false;
+    this.equalizedCount = 0;
     this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
@@ -125,9 +137,17 @@ export class GameEngine {
     }
 
     this.environment.update(dt, this.currentLevel.windVector);
+    const targetSpeed = this.currentLevel.targetWindSpeed || 12;
+    let aligned = 0;
     for (const machine of this.anemometers) {
       machine.update(dt, this.currentLevel.windVector);
+      if (machine.isOnTarget(targetSpeed)) {
+        aligned += 1;
+      }
     }
+    this.equalizedCount = aligned;
+    this.levelEqualized =
+      this.anemometers.length > 0 && aligned === this.anemometers.length;
 
     if (this.state !== GAME_STATES.PLAYING) return;
 
@@ -233,6 +253,27 @@ export class GameEngine {
       width - 20,
       32
     );
+
+    // Objective progress badge
+    if (this.state === GAME_STATES.PLAYING && this.anemometers.length > 0) {
+      ctx.save();
+      ctx.textAlign = "left";
+      ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+      const total = this.anemometers.length;
+      const done = this.levelEqualized;
+      const badgeText = done
+        ? `✓ Equalized: ${this.equalizedCount}/${total} (${targetSpeed} m/s)`
+        : `Equalize Gauges: ${this.equalizedCount}/${total} · Target ${targetSpeed} m/s`;
+      const badgeW = done ? 245 : 275;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
+      ctx.fillRect(16, 14, badgeW, 26);
+      ctx.strokeStyle = done ? "#7ae582" : "#c9a15a";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(16, 14, badgeW, 26);
+      ctx.fillStyle = done ? "#7ae582" : "#f4efe6";
+      ctx.fillText(badgeText, 26, 31);
+      ctx.restore();
+    }
 
     this.player.draw(ctx);
 

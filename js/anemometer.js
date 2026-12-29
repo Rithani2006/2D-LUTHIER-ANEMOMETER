@@ -35,6 +35,10 @@ export class AnemometerMachine {
     return this.rotorAngle;
   }
 
+  isOnTarget(targetWindSpeed, tolerance = 2) {
+    return Math.abs(this.windSpeed - targetWindSpeed) <= tolerance;
+  }
+
   get speedConfig() {
     return SPEED_LEVELS[this.speedIndex];
   }
