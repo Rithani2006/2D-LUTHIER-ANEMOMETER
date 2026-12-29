@@ -5,6 +5,7 @@ import { InputManager } from "./input.js";
 import { WorkshopEnvironment } from "./environment.js";
 import { AnemometerMachine } from "./anemometer.js";
 import { StringTensionObstacle } from "./obstacles.js";
+import { SoundEffects } from "./audio.js";
 import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
@@ -21,7 +22,10 @@ export class GameEngine {
 
     this.input = new InputManager(canvas, this.logicalWidth, this.logicalHeight);
     this.environment = new WorkshopEnvironment(this.logicalWidth, this.logicalHeight);
+    this.sfx = new SoundEffects();
     this.player = new Player(this.currentLevel.spawn);
+    this.lastWarnSec = -1;
+    this.completePlayed = false;
     this.pulses = [];
     this.anemometers = [];
     this.obstacles = [];
@@ -104,6 +108,10 @@ export class GameEngine {
       allObstaclesCleared;
 
     if (this.levelEqualized) {
+      if (!this.completePlayed) {
+        this.completePlayed = true;
+        this.sfx.playLevelComplete();
+      }
       this.unlockNextLevel();
       if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
         this.loadLevel(this.currentLevelIndex + 1);
@@ -115,6 +123,10 @@ export class GameEngine {
     // Level countdown timer
     if (!this.levelEqualized) {
       this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 10 && Math.ceil(this.timeLeft) !== this.lastWarnSec && this.timeLeft > 0) {
+        this.lastWarnSec = Math.ceil(this.timeLeft);
+        this.sfx.playWarning();
+      }
       if (this.timeLeft <= 0) {
         this.triggerGameOver("Time ran out before the workshop was balanced!");
         return;
@@ -153,6 +165,7 @@ export class GameEngine {
 
   triggerGameOver(reason) {
     this.input.clear();
+    this.sfx.playGameOver();
     this.state = GAME_STATES.GAME_OVER;
     this.ui.showGameOver(reason);
   }
@@ -173,6 +186,8 @@ export class GameEngine {
     this.equalizedCount = 0;
     this.timeLeft = this.currentLevel.timeLimit || 120;
     this.currentFrictionMode = "normal";
+    this.lastWarnSec = -1;
+    this.completePlayed = false;
     this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
@@ -210,6 +225,10 @@ export class GameEngine {
       allObstaclesCleared;
 
     if (this.levelEqualized) {
+      if (!this.completePlayed) {
+        this.completePlayed = true;
+        this.sfx.playLevelComplete();
+      }
       this.unlockNextLevel();
       if (this.input.wasPressed("KeyN") && this.currentLevelIndex + 1 < GAME_CONFIG.totalLevels) {
         this.loadLevel(this.currentLevelIndex + 1);
@@ -221,6 +240,10 @@ export class GameEngine {
     // Level countdown timer
     if (!this.levelEqualized) {
       this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 10 && Math.ceil(this.timeLeft) !== this.lastWarnSec && this.timeLeft > 0) {
+        this.lastWarnSec = Math.ceil(this.timeLeft);
+        this.sfx.playWarning();
+      }
       if (this.timeLeft <= 0) {
         this.triggerGameOver("Time ran out before the workshop was balanced!");
         return;
@@ -233,12 +256,15 @@ export class GameEngine {
       const angleStep = 75 * dt;
       if (this.input.isDown("ArrowLeft")) {
         m.adjustAngle(-angleStep);
+        this.sfx.playRotorTick();
       } else if (this.input.isDown("ArrowRight")) {
         m.adjustAngle(angleStep);
+        this.sfx.playRotorTick();
       }
 
       if (this.input.wasPressed("Enter")) {
         m.confirmAngle();
+        this.sfx.playBalanced();
         this.pulses.push({
           x: m.controlX,
           y: m.controlY,
@@ -306,6 +332,7 @@ export class GameEngine {
     // Overcome nearby string barrier with E
     if (this.input.wasPressed("KeyE") && this.nearbyObstacle) {
       this.nearbyObstacle.resolve();
+      this.sfx.playStringTune();
       this.pulses.push({
         x: this.nearbyObstacle.x + this.nearbyObstacle.width / 2,
         y: this.nearbyObstacle.y + this.nearbyObstacle.height / 2,
@@ -319,6 +346,7 @@ export class GameEngine {
     this.nearbyMachine = this.findNearbyMachine();
     if (this.input.wasPressed("KeyE") && this.nearbyMachine) {
       this.tuningMachine = this.nearbyMachine;
+      this.sfx.playInteract();
       this.pulses.push({
         x: this.nearbyMachine.controlX,
         y: this.nearbyMachine.controlY,
