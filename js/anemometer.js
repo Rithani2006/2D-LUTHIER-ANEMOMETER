@@ -5,13 +5,16 @@ const SPEED_LEVELS = [
 ];
 
 export class AnemometerMachine {
-  constructor({ id, x, y, level = 0, radius = 26, rotorAngle = 0 }) {
+  constructor({ id, x, y, level = 0, radius = 26, rotorAngle = 0, optimalAngle = 0 }) {
     this.id = id;
     this.x = x;
     this.y = y; // base bottom-center resting on tower
     this.radius = radius;
     this.angle = id * 1.1;
     this.rotorAngle = rotorAngle; // individual angle setting in degrees (0-359)
+    this.optimalAngle = optimalAngle; // angle producing peak wind capture
+    this.windSpeed = 0; // live calculated wind speed (m/s)
+    this.displaySpeed = 0; // smoothed value for gauge needle
     this.confirmed = false;
     this.speedIndex = Math.max(0, Math.min(level, SPEED_LEVELS.length - 1));
     this.pulseTimer = 0;
@@ -42,15 +45,25 @@ export class AnemometerMachine {
     return this.speedConfig;
   }
 
-  update(dt, windVector = { x: 0.2, y: 0 }) {
+  update(dt, windVector = { x: 0.2, y: 0 }, maxWind = 35) {
+    // Calculate wind speed from alignment between rotorAngle and optimalAngle
+    const diffRad = ((this.rotorAngle - this.optimalAngle) * Math.PI) / 180;
+    const alignment = 0.5 + 0.5 * Math.cos(diffRad); // 0..1
+    const baseForce = 0.4 + Math.min(Math.hypot(windVector.x, windVector.y), 1);
+    this.windSpeed = alignment * maxWind * (0.65 + baseForce * 0.35);
+
+    // Smooth needle animation
+    this.displaySpeed += (this.windSpeed - this.displaySpeed) * Math.min(dt * 6, 1);
+
     const dir = windVector.x >= 0 ? 1 : -1;
-    this.angle += (this.speedConfig.rpm + Math.abs(windVector.x) * 1.2) * dir * dt;
+    const spinBoost = (this.displaySpeed / maxWind) * 4.5;
+    this.angle += (this.speedConfig.rpm * 0.4 + spinBoost) * dir * dt;
     if (this.pulseTimer > 0) {
       this.pulseTimer = Math.max(0, this.pulseTimer - dt);
     }
   }
 
-  draw(ctx, isNearby = false, isTuning = false) {
+  draw(ctx, isNearby = false, isTuning = false, targetWindSpeed = 12, maxWind = 35) {
     const cfg = this.speedConfig;
 
     ctx.save();
@@ -166,6 +179,68 @@ export class AnemometerMachine {
     ctx.strokeRect(-22, 3, 44, 16);
     ctx.fillStyle = this.confirmed ? "#7ae582" : "#f4efe6";
     ctx.fillText(`${Math.round(this.rotorAngle)}°`, 0, 15);
+
+    // Individual analog wind-speed gauge dial
+    this.drawWindGauge(ctx, 44, -18, 18, targetWindSpeed, maxWind);
+
+    ctx.restore();
+  }
+
+  drawWindGauge(ctx, gx, gy, r, targetWindSpeed, maxWind) {
+    const startAngle = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const ratio = Math.max(0, Math.min(this.displaySpeed / maxWind, 1));
+    const targetRatio = Math.max(0, Math.min(targetWindSpeed / maxWind, 1));
+    const onTarget = Math.abs(this.windSpeed - targetWindSpeed) <= 2;
+
+    ctx.save();
+    ctx.translate(gx, gy);
+
+    // Dial face
+    ctx.fillStyle = "rgba(18, 22, 28, 0.92)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = onTarget ? "#7ae582" : "#c9a15a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Scale arc
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 4, startAngle, startAngle + sweep);
+    ctx.stroke();
+
+    // Target marker tick
+    const tAng = startAngle + targetRatio * sweep;
+    ctx.strokeStyle = "#7ae582";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(tAng) * (r - 7), Math.sin(tAng) * (r - 7));
+    ctx.lineTo(Math.cos(tAng) * (r - 1), Math.sin(tAng) * (r - 1));
+    ctx.stroke();
+
+    // Animated needle
+    const nAng = startAngle + ratio * sweep;
+    ctx.strokeStyle = onTarget ? "#7ae582" : "#e09f5a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(nAng) * (r - 5), Math.sin(nAng) * (r - 5));
+    ctx.stroke();
+
+    // Center cap
+    ctx.fillStyle = "#c9a15a";
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Numerical m/s readout
+    ctx.font = '600 9.5px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle = onTarget ? "#7ae582" : "#6ec6ca";
+    ctx.fillText(`${this.windSpeed.toFixed(1)}`, 0, r + 10);
 
     ctx.restore();
   }

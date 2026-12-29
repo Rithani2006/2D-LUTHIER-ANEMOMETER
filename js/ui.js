@@ -14,6 +14,7 @@ export class UIManager {
     this.levelText = document.getElementById("hud-level");
     this.zoneText = document.getElementById("hud-zone");
     this.windText = document.getElementById("hud-wind");
+    this.targetText = document.getElementById("hud-target");
     this.levelGrid = document.getElementById("level-grid");
 
     this.startBtn = document.getElementById("start-btn");
@@ -52,6 +53,7 @@ export class UIManager {
     this.levelText.textContent = `${level.id} / ${GAME_CONFIG.totalLevels}`;
     this.zoneText.textContent = level.name;
     this.windText.textContent = level.windLabel;
+    this.targetText.textContent = `${level.targetWindSpeed || 12} m/s`;
   }
 
   hideAllOverlays() {

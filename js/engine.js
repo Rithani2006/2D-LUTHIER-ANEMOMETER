@@ -205,11 +205,13 @@ export class GameEngine {
     this.environment.draw(ctx, level);
 
     // Soundboard-fret anemometer machines
+    const targetSpeed = level.targetWindSpeed || 12;
     for (const machine of this.anemometers) {
       machine.draw(
         ctx,
         machine === this.nearbyMachine,
-        machine === this.tuningMachine
+        machine === this.tuningMachine,
+        targetSpeed
       );
     }
 

@@ -2,6 +2,7 @@ export const level1 = {
   id: 1,
   name: "Workshop Courtyard",
   windLabel: "Gentle Breeze",
+  targetWindSpeed: 12,
   skyTop: "#243542",
   skyBottom: "#415460",
   windVector: { x: 0.2, y: 0 },
