@@ -2,6 +2,7 @@ import { GAME_CONFIG, GAME_STATES } from "./config.js";
 import { getLevel } from "./levels/index.js";
 import { Player } from "./player.js";
 import { InputManager } from "./input.js";
+import { WorkshopEnvironment } from "./environment.js";
 import { resolvePlatformCollisions } from "./collision.js";
 
 export class GameEngine {
@@ -17,6 +18,7 @@ export class GameEngine {
     this.currentLevel = getLevel(0);
 
     this.input = new InputManager(canvas, this.logicalWidth, this.logicalHeight);
+    this.environment = new WorkshopEnvironment(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.currentLevel.spawn);
     this.pulses = [];
     this.lastTime = 0;
@@ -47,6 +49,8 @@ export class GameEngine {
   }
 
   pause() {
+    this.environment.update(dt, this.currentLevel.windVector);
+
     if (this.state !== GAME_STATES.PLAYING) return;
     this.state = GAME_STATES.PAUSED;
     this.ui.showPause();
@@ -109,6 +113,8 @@ export class GameEngine {
       this.togglePause();
     }
 
+    this.environment.update(dt, this.currentLevel.windVector);
+
     if (this.state !== GAME_STATES.PLAYING) return;
 
     this.player.update(dt, this.input, this.currentLevel.windVector);
@@ -137,18 +143,10 @@ export class GameEngine {
   }
 
   draw() {
-    const { ctx, logicalWidth: width, logicalHeight: height } = this;
+    const { ctx, logicalWidth: width } = this;
     const level = this.currentLevel;
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, level.skyTop);
-    gradient.addColorStop(1, level.skyBottom);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-
-    // Ground baseline
-    ctx.fillStyle = "rgba(15, 20, 26, 0.65)";
-    ctx.fillRect(0, height - 64, width, 64);
+    this.environment.draw(ctx, level);
 
     // Mouse wind-pulse rings
     for (const pulse of this.pulses) {
