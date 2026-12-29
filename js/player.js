@@ -4,7 +4,9 @@ export class Player {
   constructor(spawn = { x: 80, y: 410 }) {
     this.width = 34;
     this.height = 54;
-    this.speed = 250;
+    this.maxSpeed = 270;
+    this.accel = 1800;
+    this.friction = 1600;
     this.jumpForce = -430;
     this.onGround = false;
 
@@ -53,8 +55,23 @@ export class Player {
       this.interactTimer = Math.max(0, this.interactTimer - dt);
     }
 
-    const activeSpeed = this.interactTimer > 0 ? this.speed * 0.45 : this.speed;
-    this.vx = moveDir * activeSpeed + windVector.x * 40;
+    const activeMaxSpeed = this.interactTimer > 0 ? this.maxSpeed * 0.45 : this.maxSpeed;
+    const targetVx = moveDir * activeMaxSpeed + windVector.x * 35;
+
+    if (moveDir !== 0) {
+      if (this.vx < targetVx) {
+        this.vx = Math.min(this.vx + this.accel * dt, targetVx);
+      } else if (this.vx > targetVx) {
+        this.vx = Math.max(this.vx - this.accel * dt, targetVx);
+      }
+    } else {
+      const restVx = windVector.x * 20;
+      if (this.vx < restVx) {
+        this.vx = Math.min(this.vx + this.friction * dt, restVx);
+      } else if (this.vx > restVx) {
+        this.vx = Math.max(this.vx - this.friction * dt, restVx);
+      }
+    }
 
     const jumpPressed =
       input.isDown("ArrowUp") || input.isDown("KeyW") || input.isDown("Space");

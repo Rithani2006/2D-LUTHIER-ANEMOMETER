@@ -21,6 +21,7 @@ export class GameEngine {
     this.environment = new WorkshopEnvironment(this.logicalWidth, this.logicalHeight);
     this.player = new Player(this.currentLevel.spawn);
     this.pulses = [];
+    this.nearbyMachine = null;
     this.lastTime = 0;
     this.rafId = null;
 
@@ -125,6 +126,16 @@ export class GameEngine {
       this.logicalHeight - 64
     );
 
+    this.nearbyMachine = this.findNearbyMachine();
+    if (this.input.wasPressed("KeyE") && this.nearbyMachine) {
+      this.pulses.push({
+        x: this.nearbyMachine.x,
+        y: this.nearbyMachine.y,
+        radius: 10,
+        alpha: 1,
+      });
+    }
+
     // Mouse click spawns a visual anemometer pulse at cursor position
     if (this.input.mouse.clicked) {
       this.pulses.push({
@@ -168,5 +179,39 @@ export class GameEngine {
     );
 
     this.player.draw(ctx);
+
+    if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
+      ctx.save();
+      ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
+      ctx.fillRect(this.nearbyMachine.x - 42, this.nearbyMachine.y - 36, 84, 22);
+      ctx.strokeStyle = "#c9a15a";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(this.nearbyMachine.x - 42, this.nearbyMachine.y - 36, 84, 22);
+      ctx.fillStyle = "#6ec6ca";
+      ctx.fillText("[E] Tune", this.nearbyMachine.x, this.nearbyMachine.y - 21);
+      ctx.restore();
+    }
+  }
+
+  findNearbyMachine() {
+    const px = this.player.x + this.player.width / 2;
+    const py = this.player.y + this.player.height / 2;
+    const machines = (this.currentLevel.towers || []).map((t) => ({
+      x: t.x + t.width / 2,
+      y: Math.min(py, t.y + t.height - 20),
+    }));
+
+    let closest = null;
+    let bestDist = 85;
+    for (const m of machines) {
+      const dist = Math.hypot(px - m.x, py - m.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        closest = m;
+      }
+    }
+    return closest;
   }
 }

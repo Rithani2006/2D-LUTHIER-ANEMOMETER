@@ -10,13 +10,18 @@ export function rectsOverlap(a, b) {
 export function resolvePlatformCollisions(entity, platforms, worldWidth, floorY) {
   entity.onGround = false;
 
-  // World horizontal bounds
+  // World horizontal & top boundaries
   if (entity.x < 0) {
     entity.x = 0;
     entity.vx = 0;
   } else if (entity.x + entity.width > worldWidth) {
     entity.x = worldWidth - entity.width;
     entity.vx = 0;
+  }
+
+  if (entity.y < 0) {
+    entity.y = 0;
+    if (entity.vy < 0) entity.vy = 0;
   }
 
   // Platform collisions
