@@ -24,6 +24,7 @@ export class GameEngine {
     this.pulses = [];
     this.anemometers = [];
     this.nearbyMachine = null;
+    this.tuningMachine = null;
     this.lastTime = 0;
     this.rafId = null;
 
@@ -102,6 +103,7 @@ export class GameEngine {
     this.anemometers = (this.currentLevel.anemometers || []).map(
       (cfg) => new AnemometerMachine(cfg)
     );
+    this.tuningMachine = null;
     this.pulses = [];
     this.ui.updateHud(this.currentLevel);
   }
@@ -129,6 +131,31 @@ export class GameEngine {
 
     if (this.state !== GAME_STATES.PLAYING) return;
 
+    // If currently tuning an anemometer, arrow keys adjust its rotor angle
+    if (this.tuningMachine) {
+      const m = this.tuningMachine;
+      const angleStep = 75 * dt;
+      if (this.input.isDown("ArrowLeft")) {
+        m.adjustAngle(-angleStep);
+      } else if (this.input.isDown("ArrowRight")) {
+        m.adjustAngle(angleStep);
+      }
+
+      if (this.input.wasPressed("Enter")) {
+        m.confirmAngle();
+        this.pulses.push({
+          x: m.controlX,
+          y: m.controlY,
+          radius: 12,
+          alpha: 1,
+        });
+        this.tuningMachine = null;
+      } else if (this.input.wasPressed("KeyE")) {
+        this.tuningMachine = null;
+      }
+      return;
+    }
+
     this.player.update(dt, this.input, this.currentLevel.windVector);
     const solidObstacles = [
       ...(this.currentLevel.benches || []),
@@ -145,7 +172,7 @@ export class GameEngine {
 
     this.nearbyMachine = this.findNearbyMachine();
     if (this.input.wasPressed("KeyE") && this.nearbyMachine) {
-      this.nearbyMachine.cycleSpeed();
+      this.tuningMachine = this.nearbyMachine;
       this.pulses.push({
         x: this.nearbyMachine.controlX,
         y: this.nearbyMachine.controlY,
@@ -179,7 +206,11 @@ export class GameEngine {
 
     // Soundboard-fret anemometer machines
     for (const machine of this.anemometers) {
-      machine.draw(ctx, machine === this.nearbyMachine);
+      machine.draw(
+        ctx,
+        machine === this.nearbyMachine,
+        machine === this.tuningMachine
+      );
     }
 
     // Mouse wind-pulse rings
@@ -203,18 +234,32 @@ export class GameEngine {
 
     this.player.draw(ctx);
 
-    if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
+    if (this.state === GAME_STATES.PLAYING && this.tuningMachine) {
+      const m = this.tuningMachine;
+      ctx.save();
+      ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      const label = `← / → Angle: ${Math.round(m.rotorAngle)}°  |  Enter Confirm`;
+      ctx.fillStyle = "rgba(20, 25, 31, 0.92)";
+      ctx.fillRect(m.controlX - 120, m.controlY - 40, 240, 24);
+      ctx.strokeStyle = "#6ec6ca";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(m.controlX - 120, m.controlY - 40, 240, 24);
+      ctx.fillStyle = "#f4efe6";
+      ctx.fillText(label, m.controlX, m.controlY - 24);
+      ctx.restore();
+    } else if (this.state === GAME_STATES.PLAYING && this.nearbyMachine) {
       const m = this.nearbyMachine;
       ctx.save();
       ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(20, 25, 31, 0.88)";
-      ctx.fillRect(m.controlX - 54, m.controlY - 38, 108, 22);
+      ctx.fillRect(m.controlX - 64, m.controlY - 38, 128, 22);
       ctx.strokeStyle = "#c9a15a";
       ctx.lineWidth = 1;
-      ctx.strokeRect(m.controlX - 54, m.controlY - 38, 108, 22);
-      ctx.fillStyle = m.speedConfig.color;
-      ctx.fillText(`[E] ${m.speedConfig.label}`, m.controlX, m.controlY - 23);
+      ctx.strokeRect(m.controlX - 64, m.controlY - 38, 128, 22);
+      ctx.fillStyle = m.confirmed ? "#7ae582" : "#6ec6ca";
+      ctx.fillText(`[E] Angle ${Math.round(m.rotorAngle)}°`, m.controlX, m.controlY - 23);
       ctx.restore();
     }
   }

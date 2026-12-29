@@ -5,18 +5,31 @@ const SPEED_LEVELS = [
 ];
 
 export class AnemometerMachine {
-  constructor({ id, x, y, level = 0, radius = 26 }) {
+  constructor({ id, x, y, level = 0, radius = 26, rotorAngle = 0 }) {
     this.id = id;
     this.x = x;
     this.y = y; // base bottom-center resting on tower
     this.radius = radius;
     this.angle = id * 1.1;
+    this.rotorAngle = rotorAngle; // individual angle setting in degrees (0-359)
+    this.confirmed = false;
     this.speedIndex = Math.max(0, Math.min(level, SPEED_LEVELS.length - 1));
     this.pulseTimer = 0;
 
     // Interactive control point located at the machine base
     this.controlX = x;
     this.controlY = y - 16;
+  }
+
+  adjustAngle(deltaDeg) {
+    this.rotorAngle = (this.rotorAngle + deltaDeg + 360) % 360;
+    this.confirmed = false;
+  }
+
+  confirmAngle() {
+    this.confirmed = true;
+    this.pulseTimer = 0.55;
+    return this.rotorAngle;
   }
 
   get speedConfig() {
@@ -37,7 +50,7 @@ export class AnemometerMachine {
     }
   }
 
-  draw(ctx, isNearby = false) {
+  draw(ctx, isNearby = false, isTuning = false) {
     const cfg = this.speedConfig;
 
     ctx.save();
@@ -46,8 +59,14 @@ export class AnemometerMachine {
     // Mechanical base (brass plinth + soundboard fret gauge)
     ctx.fillStyle = "#2b1f16";
     ctx.fillRect(-20, -22, 40, 22);
-    ctx.strokeStyle = isNearby ? "#6ec6ca" : "#c9a15a";
-    ctx.lineWidth = isNearby ? 2.5 : 1.5;
+    ctx.strokeStyle = isTuning
+      ? "#6ec6ca"
+      : this.confirmed
+      ? "#7ae582"
+      : isNearby
+      ? "#6ec6ca"
+      : "#c9a15a";
+    ctx.lineWidth = isTuning || isNearby ? 2.5 : 1.5;
     ctx.strokeRect(-20, -22, 40, 22);
 
     // Soundboard fret bars (3 tuning levels)
@@ -117,10 +136,36 @@ export class AnemometerMachine {
     }
 
     // Interactive control point LED indicator
-    ctx.fillStyle = isNearby ? "#6ec6ca" : cfg.color;
+    ctx.fillStyle = isTuning ? "#ffffff" : this.confirmed ? "#7ae582" : isNearby ? "#6ec6ca" : cfg.color;
     ctx.beginPath();
-    ctx.arc(0, -16, isNearby ? 4 : 3, 0, Math.PI * 2);
+    ctx.arc(0, -16, isTuning || isNearby ? 4 : 3, 0, Math.PI * 2);
     ctx.fill();
+
+    // Directional angle indicator needle
+    const rad = (this.rotorAngle * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(0, hubY);
+    ctx.rotate(rad);
+    ctx.strokeStyle = this.confirmed ? "#7ae582" : "#f4efe6";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(this.radius + 14, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Always-visible angle readout badge
+    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(20, 25, 31, 0.85)";
+    ctx.fillRect(-22, 3, 44, 16);
+    ctx.strokeStyle = isTuning ? "#6ec6ca" : this.confirmed ? "#7ae582" : "rgba(201, 161, 90, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-22, 3, 44, 16);
+    ctx.fillStyle = this.confirmed ? "#7ae582" : "#f4efe6";
+    ctx.fillText(`${Math.round(this.rotorAngle)}°`, 0, 15);
 
     ctx.restore();
   }
